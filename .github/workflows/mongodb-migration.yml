@@ -4,7 +4,7 @@ on:
     branches: [mongodb-atlas-migration]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -18,18 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
+      - run: npm ci
       - run: node --check server/src/db.js && node --check server/src/index.js
       - run: node --test server/test/trip.test.js
         env:
           MONGODB_URI: mongodb://127.0.0.1:27017/uber_clone_test
-      - name: Commit updated dependency lock
-        if: github.ref == 'refs/heads/mongodb-atlas-migration'
-        run: |
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "Update npm lock for Mongoose"
-            git push
-          fi
