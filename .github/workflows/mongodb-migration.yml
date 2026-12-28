@@ -1,5 +1,7 @@
 name: Validate MongoDB migration
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [mongodb-atlas-migration]
   workflow_dispatch:
