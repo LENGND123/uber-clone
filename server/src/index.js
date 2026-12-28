@@ -35,7 +35,8 @@ import {
 import { haversine, quoteTrip, suggestions } from './geo.js';
 
 const PORT = Number(process.env.PORT || 4000);
-const SECRET = process.env.JWT_SECRET || 'uber-clone-dev-secret';
+const SECRET = process.env.JWT_SECRET;
+if (!SECRET || SECRET.length < 32) throw new Error('Set JWT_SECRET to a random value of at least 32 characters');
 const RADIUS_KM = 20;
 const VEHICLES = new Set(['car', 'moto', 'auto']);
 
@@ -514,10 +515,11 @@ io.on('connection', (socket) => {
 });
 
 function isUnique(error) {
-  return error?.code === '23505' || /UNIQUE/i.test(String(error?.message || ''));
+  return error?.code === 11000;
 }
 
 async function seed() {
+  if (process.env.ENABLE_DEMO_ACCOUNTS !== 'true') return;
   try {
     if (!(await findUserByEmail('rider@uber.com'))) {
       await createUser({
@@ -554,7 +556,7 @@ async function seed() {
 
 let booted;
 function boot() {
-  if (!booted) booted = seed();
+  if (!booted) booted = seed().catch(error => { booted = undefined; throw error; });
   return booted;
 }
 

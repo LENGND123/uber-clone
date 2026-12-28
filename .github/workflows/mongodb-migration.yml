@@ -1,0 +1,27 @@
+name: Validate MongoDB migration
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [mongodb-atlas-migration]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node --check server/src/db.js && node --check server/src/index.js
+      - run: node --test server/test/trip.test.js
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/uber_clone_test
